@@ -1,4 +1,6 @@
 ---
+image:
+  tag: 2026.12.2
 nodeSelector:
   kubernetes.io/hostname: nodename
 ingress:
