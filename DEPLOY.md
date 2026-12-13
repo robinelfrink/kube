@@ -98,17 +98,17 @@ $ talosctl apply-config \
 $ talosctl config node <ip addresses of all nodes, separated by space>
 ```
 
-### Bootstrap Cilium and Flux
+## Install Flux Operator and Flux
 
 ```shell
-$ kubectl kustomize \
-      --enable-helm \
-      --load-restrictor=LoadRestrictionsNone \
-      bootstrap | \
-  kubectl apply --filename -
+$ helm upgrade --install \
+      --namespace flux --create-namespace \
+      --values manifests/flux/values.yaml \
+      flux-operator oci://ghcr.io/controlplaneio-fluxcd/charts/flux-operator
+$ kubectl apply --filename manifests/flux/flux-instance.yaml
 ```
 
-## SOPS
+### SOPS
 
 For convenience, store your cluster's name in a variable:
 
@@ -116,7 +116,7 @@ For convenience, store your cluster's name in a variable:
 $ export CLUSTER_NAME=mykube
 ```
 
-### Generate a SOPS secret
+#### Generate a SOPS secret
 
 This needs to be done only once.
 
@@ -126,7 +126,7 @@ This needs to be done only once.
 $ age-keygen --output ~/.age-${CLUSTER_NAME}.txt
 ```
 
-* Create a kubernetes secret from the sops secret:
+* Create the kubernetes secret that holds the age secret:
 
 ```shell
 $ kubectl create secret generic sops-age \
@@ -134,15 +134,10 @@ $ kubectl create secret generic sops-age \
       --from-file=age.agekey=<(cat ~/.age-${CLUSTER_NAME}.txt)
 ```
 
-### Create `GitRepository` and `Kustomization`
+### Bootstrap the cluster workload
 
 ```shell
-$ flux create source git kube \
-      --namespace flux \
-      --interval 30m \
-      --url https://github.com/robinelfrink/kube \
-      --branch main
-$ kubectl apply --filename cluster.yaml
+$ kubectl apply --filename manifests/flux/resourceset.yaml
 ```
 
 ## Upgrade

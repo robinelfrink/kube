@@ -2,7 +2,7 @@
 apiVersion: helm.toolkit.fluxcd.io/v2
 kind: HelmRelease
 metadata:
-  name: metrics-server
+  name: ${component_name}
   namespace: flux
 spec:
   interval: 1h
@@ -14,9 +14,11 @@ spec:
         kind: HelmRepository
         name: metrics-server
       interval: 1h
-  releaseName: metrics-server
-  targetNamespace: metrics-server
-  storageNamespace: metrics-server
+  releaseName: ${component_name}
+  targetNamespace: ${component_name}
+  install:
+    createNamespace: true
+  storageNamespace: ${component_name}
   values:
     args:
       - --kubelet-insecure-tls

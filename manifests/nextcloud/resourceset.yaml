@@ -1,0 +1,20 @@
+---
+apiVersion: fluxcd.controlplane.io/v1
+kind: ResourceSet
+metadata:
+  name: ${component_name}
+  namespace: flux
+spec:
+  inputsFrom:
+    - apiVersion: fluxcd.controlplane.io/v1
+      kind: ResourceSetInputProvider
+      name: ${component_name}
+  resources:
+    - apiVersion: v1
+      kind: ConfigMap
+      metadata:
+        name: ${component_name}
+        namespace: flux
+      data:
+        inputs: |
+          << inputs | toYaml | nindent 4 >>

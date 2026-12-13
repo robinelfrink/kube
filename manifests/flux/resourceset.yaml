@@ -1,0 +1,160 @@
+---
+apiVersion: fluxcd.controlplane.io/v1
+kind: ResourceSet
+metadata:
+  name: flux
+  namespace: flux
+spec:
+  inputsFrom:
+    - apiVersion: fluxcd.controlplane.io/v1
+      kind: ResourceSetInputProvider
+      name: cluster-config
+  steps:
+    - name: fluxinstance
+      resources:
+        - apiVersion: fluxcd.controlplane.io/v1
+          kind: FluxInstance
+          metadata:
+            name: flux
+            namespace: flux
+          spec:
+            distribution:
+              version: "2.10.x"
+              registry: "ghcr.io/fluxcd"
+            components:
+              - source-controller
+              - source-watcher
+              - kustomize-controller
+              - helm-controller
+              - notification-controller
+            kustomize:
+              patches:
+                - target:
+                    kind: Deployment
+                    name: kustomize-controller
+                  patch: |
+                    - op: add
+                      path: /spec/template/spec/containers/0/args/-
+                      value: --feature-gates=ExternalArtifact=true
+    - name: gitrepository
+      resources:
+        - apiVersion: source.toolkit.fluxcd.io/v1
+          kind: GitRepository
+          metadata:
+            name: cluster
+            namespace: flux
+          spec:
+            url: << inputs.global.repository >>
+            ref:
+              branch: << inputs.global.branch >>
+            interval: 30m0s
+            timeout: 60s
+    - name: cluster-config
+      resources:
+        - apiVersion: source.extensions.fluxcd.io/v1beta1
+          kind: ArtifactGenerator
+          metadata:
+            name: cluster-config
+            namespace: flux
+          spec:
+            sources:
+              - alias: cluster
+                kind: GitRepository
+                name: cluster
+            artifacts:
+              - name: cluster-config
+                copy:
+                  - from: "@cluster/manifests/flux/cluster-config/**"
+                    to: "@artifact/cluster-config/"
+                  - from: "@cluster/clusters/<< inputs.global.cluster >>.yaml"
+                    to: "@artifact/cluster-config/cluster.yaml"
+        - apiVersion: kustomize.toolkit.fluxcd.io/v1
+          kind: Kustomization
+          metadata:
+            name: cluster-config
+            namespace: flux
+          spec:
+            interval: 30m
+            targetNamespace: flux
+            sourceRef:
+              kind: ExternalArtifact
+              name: cluster-config
+            path: ./cluster-config
+            decryption:
+              provider: sops
+              secretRef:
+                name: sops-age
+            prune: false
+    - name: flux
+      resources:
+        - apiVersion: v1
+          kind: Secret
+          metadata:
+            name: sops-age
+            namespace: flux
+          type: Opaque
+          stringData:
+            age.agekey: << inputs.agekey | quote >>
+        - apiVersion: kustomize.toolkit.fluxcd.io/v1
+          kind: Kustomization
+          metadata:
+            name: flux
+            namespace: flux
+          spec:
+            interval: 30m
+            targetNamespace: flux
+            sourceRef:
+              kind: GitRepository
+              name: cluster
+            path: ./manifests/flux
+            decryption:
+              provider: sops
+              secretRef:
+                name: sops-age
+            prune: false
+    - name: components
+      resources:
+        - apiVersion: fluxcd.controlplane.io/v1
+          kind: ResourceSet
+          metadata:
+            name: components
+            namespace: flux
+          spec:
+            inputs: << inputs.components | toYaml | nindent 4 >>
+            inputsFrom:
+              - apiVersion: fluxcd.controlplane.io/v1
+                kind: ResourceSetInputProvider
+                name: cluster-config
+            inputStrategy:
+              name: Permute
+            resources:
+              - apiVersion: fluxcd.controlplane.io/v1
+                kind: ResourceSetInputProvider
+                metadata:
+                  name: << "<<" >> inputs.components.component << ">>" >><< "<<" >> if hasKey inputs.components "name" << ">>" >>-<< "<<" >> inputs.components.name << ">>" >><< "<<" >> end << ">>" >>
+                  namespace: flux
+                spec:
+                  type: Static
+                  defaultValues:
+                    << "<<" >> inputs.cluster_config.global | toYaml | nindent 4 << ">>" >>
+                    << "<<" >> inputs.components | toYaml | nindent 4 << ">>" >>
+              - apiVersion: kustomize.toolkit.fluxcd.io/v1
+                kind: Kustomization
+                metadata:
+                  name: << "<<" >> inputs.components.component << ">>" >><< "<<" >> if hasKey inputs.components "name" << ">>" >>-<< "<<" >> inputs.components.name << ">>" >><< "<<" >> end << ">>" >>
+                  namespace: flux
+                spec:
+                  interval: 30m
+                  targetNamespace: flux
+                  sourceRef:
+                    kind: GitRepository
+                    name: cluster
+                  path: ./manifests/<< "<<" >> inputs.components.component << ">>" >>
+                  postBuild:
+                    substitute:
+                      component_name: << "<<" >> inputs.components.component << ">>" >><< "<<" >> if hasKey inputs.components "name" << ">>" >>-<< "<<" >> inputs.components.name << ">>" >><< "<<" >> end << ">>" >>
+                  decryption:
+                    provider: sops
+                    secretRef:
+                      name: sops-age
+                  prune: << "<<" >> if eq inputs.components.component "flux" << ">>" >>false<< "<<" >> else << ">>" >>true<< "<<" >> end << ">>" >>
