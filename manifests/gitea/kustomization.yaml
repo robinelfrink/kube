@@ -9,6 +9,7 @@ resources:
   - resources.yaml
   - gitea-pages1
   - gitea-pages2
+  - gitea-pages3
 configMapGenerator:
 - name: gitea
   namespace: flux
