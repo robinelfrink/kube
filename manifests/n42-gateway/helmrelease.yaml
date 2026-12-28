@@ -2,25 +2,25 @@
 apiVersion: helm.toolkit.fluxcd.io/v2
 kind: HelmRelease
 metadata:
-  name: haproxy-ingress
+  name: n42-gateway
   namespace: flux
 spec:
   interval: 1h
   chart:
     spec:
-      chart: haproxy-ingress
-      version: 0.16.5
+      chart: n42-gateway
+      version: 0.17.1
       sourceRef:
         kind: HelmRepository
-        name: haproxy-ingress
+        name: n42-gateway
       interval: 1h
-  releaseName: haproxy-ingress
-  targetNamespace: haproxy-ingress
-  storageNamespace: haproxy-ingress
+  releaseName: n42-gateway
+  targetNamespace: n42-gateway
+  storageNamespace: n42-gateway
   valuesFrom:
     - kind: ConfigMap
-      name: haproxy-ingress
+      name: n42-gateway
     - kind: Secret
-      name: haproxy-ingress
+      name: n42-gateway
       valuesKey: ip
       targetPath: controller.service.annotations.lbipam\.cilium\.io/ips

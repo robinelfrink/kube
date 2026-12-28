@@ -2,8 +2,8 @@
 apiVersion: source.toolkit.fluxcd.io/v1
 kind: HelmRepository
 metadata:
-  name: haproxy-ingress
+  name: n42-gateway
   namespace: flux
 spec:
   interval: 1h
-  url: https://haproxy-ingress.github.io/charts
+  url: https://n42-gateway.github.io/charts

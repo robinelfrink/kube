@@ -9,13 +9,13 @@ resources:
   - flux
   - gitea
   - gs1200-exporter
-  - haproxy-ingress
   - home-assistant
   - k8up
   - meshcore-proxy
   - metrics-server
   - mikrotik-exporter
   - mochi-mqtt
+  - n42-gateway
   - nextcloud
   - nextcloud2
   - prometheus
