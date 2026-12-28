@@ -4,6 +4,7 @@ controller:
     enabled: true
     default: true
     controllerClass: haproxy
+  ingressClass: haproxy
   kind: DaemonSet
   config:
     use-proxy-protocol: "true"
@@ -29,8 +30,8 @@ controller:
       - port: 443
         targetPort: 8444
   tcp:
-    8081: "n42-gateway/haproxy-ingress:8080::PROXY-V2"
-    8444: "n42-gateway/haproxy-ingress:8443::PROXY-V2"
+    8081: "n42-gateway/n42-gateway:8080::PROXY-V2"
+    8444: "n42-gateway/n42-gateway:8443::PROXY-V2"
     2222: "gitea/gitea-ssh:22::PROXY-V2"
   haproxy:
     enabled: true
