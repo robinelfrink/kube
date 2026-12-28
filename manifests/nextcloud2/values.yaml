@@ -6,7 +6,7 @@ ingress:
   enabled: true
   annotations:
     cert-manager.io/cluster-issuer: letsencrypt
-    haproxy-ingress.github.io/config-backend: |
+    n42-gateway.github.io/config-backend: |
       acl url_discovery path /.well-known/caldav /.well-known/carddav
       http-request redirect location /remote.php/dav/ code 301 if url_discovery
   tls:
@@ -76,7 +76,7 @@ collabora:
     className: haproxy
     annotations:
       cert-manager.io/cluster-issuer: letsencrypt
-      haproxy-ingress.github.io/config-backend: |
+      n42-gateway.github.io/config-backend: |
         acl bad1 path_beg /cool/getMetrics
         http-request deny if bad1
         acl bad2 path_beg /cool/adminws

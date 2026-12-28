@@ -8,7 +8,7 @@ ingress:
   annotations:
     kubernetes.io/ingress.class: haproxy
     cert-manager.io/cluster-issuer: letsencrypt
-    haproxy-ingress.github.io/config-backend: |
+    n42-gateway.github.io/config-backend: |
       acl bad path_beg /api/prometheus
       http-request deny if bad
   hosts:

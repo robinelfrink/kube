@@ -35,7 +35,7 @@ spec:
     - kind: Secret
       name: gitea-pages1
       valuesKey: repository
-      targetPath: ingress.annotations.haproxy-ingress\.github\.io/rewrite-target
+      targetPath: ingress.annotations.n42-gateway\.github\.io/rewrite-target
     - kind: Secret
       name: gitea-pages1
       valuesKey: hostname

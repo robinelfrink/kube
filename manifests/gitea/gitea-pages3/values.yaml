@@ -21,7 +21,7 @@ service:
 ingress:
   enabled: true
   annotations:
-    haproxy-ingress.github.io/rewrite-target: /${repository}
+    n42-gateway.github.io/rewrite-target: /${repository}
     cert-manager.io/cluster-issuer: letsencrypt
   hosts:
     - host: ${hostname}

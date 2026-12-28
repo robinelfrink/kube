@@ -42,6 +42,6 @@ spec:
       valuesKey: hostname
       targetPath: ingress.tls[0].hosts[0]
     - kind: Secret
-      name: haproxy-ingress
+      name: n42-gateway
       valuesKey: ip
       targetPath: service.annotations.lbipam\.cilium\.io/ips

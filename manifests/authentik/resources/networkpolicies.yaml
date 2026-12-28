@@ -12,8 +12,8 @@ spec:
   # Ingress controller
   - fromEndpoints:
     - matchLabels:
-        "k8s:io.kubernetes.pod.namespace": haproxy-ingress
-        app.kubernetes.io/name: haproxy-ingress
+        "k8s:io.kubernetes.pod.namespace": n42-gateway
+        app.kubernetes.io/name: n42-gateway
     toPorts:
     - ports:
       - port: "9000"

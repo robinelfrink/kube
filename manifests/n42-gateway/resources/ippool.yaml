@@ -1,7 +1,7 @@
 apiVersion: cilium.io/v2
 kind: CiliumLoadBalancerIPPool
 metadata:
-  name: haproxy-ingress
+  name: n42-gateway
 spec:
   blocks:
     - cidr: ${ip}/32

@@ -21,6 +21,6 @@ spec:
     - kind: ConfigMap
       name: mochi-mqtt
     - kind: Secret
-      name: haproxy-ingress
+      name: n42-gateway
       valuesKey: ip
       targetPath: service.annotations.lbipam\.cilium\.io/ips
