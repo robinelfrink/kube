@@ -3,7 +3,7 @@ applicationName: meshcore-proxy
 deployment:
   image:
     repository: ghcr.io/rgregg/meshcore-proxy
-    tag: v0.7.0
+    tag: v0.8.1
   args:
     - --serial
     - /dev/ttyACM0
